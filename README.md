@@ -261,7 +261,7 @@ VM. See [Security notes](#security-notes).
 ## Development
 
 ```bash
-git clone https://github.com/<you>/agent-docker-sandbox && cd agent-docker-sandbox
+git clone https://github.com/Hemanth2332/agent-docker-sandbox && cd agent-docker-sandbox
 uv sync
 uv run pytest    # needs Docker; pulls python:3.13-slim and alpine, builds docker/Dockerfile
 ```

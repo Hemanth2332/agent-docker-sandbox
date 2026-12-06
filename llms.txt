@@ -49,4 +49,6 @@ with DockerSandbox() as sbx:
 
 ## Docs
 
-- README.md: full documentation, configuration table, recipes, FAQ, security notes.
+- [README](https://github.com/Hemanth2332/agent-docker-sandbox#readme): full documentation, configuration table, recipes, FAQ, security notes.
+- [Source](https://github.com/Hemanth2332/agent-docker-sandbox)
+- [PyPI](https://pypi.org/project/agent-docker-sandbox/)

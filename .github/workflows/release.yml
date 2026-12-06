@@ -3,7 +3,7 @@
 #
 # Uses PyPI Trusted Publishing, so no token is stored in GitHub. One-time setup on pypi.org:
 # project -> Settings -> Publishing -> add a GitHub publisher with
-#   repository: <you>/agent-docker-sandbox, workflow: release.yml, environment: pypi
+#   repository: Hemanth2332/agent-docker-sandbox, workflow: release.yml, environment: pypi
 name: Release
 
 on:
