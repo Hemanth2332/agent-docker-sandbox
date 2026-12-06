@@ -1,0 +1,45 @@
+[project]
+name = "agent-docker-sandbox"
+version = "0.1.0"
+description = "Docker sandbox for AI agents: run LangChain deepagents code, shell commands and file tools in a secure, isolated local container. A local alternative to Daytona, E2B and Modal sandboxes."
+readme = "README.md"
+authors = [
+    { name = "Hemanth KR", email = "ktrhemanthh@gmail.com" }
+]
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["docker-sandbox", "agent-sandbox", "ai-agent-sandbox", "code-sandbox", "deepagents", "langchain", "langgraph", "docker", "sandbox", "code-execution", "code-interpreter", "ai-agents", "llm", "llm-security", "isolation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "deepagents>=0.7.38",
+    "docker>=7.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[[tool.uv.index]]
+# Only used for test uploads: `uv publish --index testpypi`
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

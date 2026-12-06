@@ -1,0 +1,52 @@
+# agent-docker-sandbox
+
+> Docker sandbox for AI agents. A Python package that runs LangChain deepagents code, shell commands and file tools in a secure, isolated Docker container on the local machine. A free, local alternative to hosted sandboxes such as Daytona, E2B, Modal and Runloop.
+
+Install: `pip install agent-docker-sandbox` (or `uv add agent-docker-sandbox`). Import name: `agent_docker_sandbox`. Needs Python 3.11+ and a running Docker daemon (Docker Desktop on Windows/macOS, Docker Engine on Linux).
+
+## Use with deepagents
+
+```python
+from deepagents import create_deep_agent
+from agent_docker_sandbox import DockerSandbox, SandboxConfig
+
+sandbox = DockerSandbox(SandboxConfig(host_dir="work_dir"))  # host folder appears as /workspace
+agent = create_deep_agent(
+    model=model,
+    system_prompt="Your working directory is /workspace. Save all outputs there.",
+    backend=sandbox,
+)
+try:
+    agent.invoke({"messages": [{"role": "user", "content": "Analyze sales.csv"}]})
+finally:
+    sandbox.close()
+```
+
+`DockerSandbox()` with no arguments also works: it pulls `python:3.13-slim` and uses a throwaway Docker volume as the workspace.
+
+## Use without an agent
+
+```python
+with DockerSandbox() as sbx:
+    result = sbx.execute("python -c 'print(2 + 2)'")   # result.output, result.exit_code, result.truncated
+    sbx.upload_files([("/workspace/data.csv", b"a,b\n1,2\n")])
+    files = sbx.download_files(["/workspace/data.csv"])  # files[0].content
+```
+
+## Facts an agent needs
+
+- Defaults: no network, runs as a non-root user (UID 1000, or your own uid when `host_dir` is mounted on Linux/macOS), all Linux capabilities dropped, no-new-privileges, read-only root filesystem, writable `/workspace` and `/tmp`, 512 MB memory, 1 CPU, 256 processes, 120 s command timeout, 100 000 byte output cap.
+- Writes outside `/workspace` and `/tmp` fail with `permission_denied`. Tell the agent to work in `/workspace`.
+- The default image has only the Python standard library and there is no network at run time. For packages, build an image: `FROM python:3.13-slim` + `RUN pip install pandas`, then `SandboxConfig(image="my-image")`. No user or workspace setup is needed in the image.
+- Exit code `124` means the command hit its time limit; `truncated=True` means it hit the output cap and was stopped. Background processes are killed too.
+- `SandboxConfig` fields: `image`, `workdir`, `host_dir`, `volume_name`, `keep_volume`, `network`, `user`, `read_only_rootfs`, `tmp_size`, `runtime`, `memory`, `cpus`, `pids_limit`, `timeout`, `max_output_bytes`, `env`.
+- Persistent workspace per conversation: `SandboxConfig(volume_name=f"agent-{thread_id}")`. Named volumes are never deleted automatically.
+- Allow network: `SandboxConfig(network=True)`. Stronger isolation on Linux: `SandboxConfig(runtime="runsc")` (gVisor).
+- Clean up after a crash: `DockerSandbox.cleanup_orphans()` (also removes running sandboxes; call it at startup).
+- Snapshot: `sbx.snapshot("repo", tag="tag")` commits the container filesystem to an image (workspace volume not included).
+- `DockerSandbox` subclasses deepagents' `BaseSandbox`, so `ls`, `read`, `write`, `edit`, `grep` and `glob` work and run inside the container. These need `python3` in the image; `execute` works on any image with `sh`.
+- Start failure (for example an image that can't be pulled) raises `agent_docker_sandbox.SandboxError`.
+
+## Docs
+
+- README.md: full documentation, configuration table, recipes, FAQ, security notes.
