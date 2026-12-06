@@ -1,6 +1,6 @@
 [project]
 name = "agent-docker-sandbox"
-version = "0.1.1"
+version = "0.1.2"
 description = "Docker sandbox for AI agents: run LangChain deepagents code, shell commands and file tools in a secure, isolated local container. A local alternative to Daytona, E2B and Modal sandboxes."
 readme = "README.md"
 authors = [
